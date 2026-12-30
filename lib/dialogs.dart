@@ -11,7 +11,7 @@ Future<bool> confirm(BuildContext c, String text, String yes) =>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(tr(ctx, 'Wapas', 'واپس')),
+            child: Text(tr(ctx, 'Wapas', 'واپس', 'Back')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -82,13 +82,13 @@ class _EditorState<T> extends State<Editor<T>> {
       );
       Navigator.pop(context, result);
     } on Problem catch (e) {
-      setState(() => error = tr(context, e.roman, e.urdu));
+      setState(() => error = tr(context, e.roman, e.urdu, e.english));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    String t(String a, String b) => tr(context, a, b);
+    String t(String a, String b, String en) => tr(context, a, b, en);
     Widget field(int i) {
       final words = widget.words.contains(i);
       return TextField(
@@ -138,9 +138,15 @@ class _EditorState<T> extends State<Editor<T>> {
         if (widget.units) ...[
           SegmentedButton<String>(
             segments: [
-              ButtonSegment(value: 'ft', label: Text(t('Foot', 'فٹ'))),
-              ButtonSegment(value: 'in', label: Text(t('Inch', 'انچ'))),
-              ButtonSegment(value: 'mm', label: Text(t('mm', 'ملی میٹر'))),
+              ButtonSegment(value: 'ft', label: Text(t('Foot', 'فٹ', 'Feet'))),
+              ButtonSegment(
+                value: 'in',
+                label: Text(t('Inch', 'انچ', 'Inches')),
+              ),
+              ButtonSegment(
+                value: 'mm',
+                label: Text(t('mm', 'ملی میٹر', 'mm')),
+              ),
             ],
             selected: {unit},
             showSelectedIcon: false,
@@ -162,19 +168,19 @@ class _EditorState<T> extends State<Editor<T>> {
 }
 
 Future<String?> addPart(BuildContext c) {
-  String t(String a, String b) => tr(c, a, b);
+  String t(String a, String b, String en) => tr(c, a, b, en);
   return sheet(
     c,
     Editor<String>(
-      title: t('Tukra daalein', 'ٹکڑا شامل کریں'),
-      accept: t('List mein daalein', 'فہرست میں شامل کریں'),
+      title: t('Tukra daalein', 'ٹکڑا شامل کریں', 'Add a piece'),
+      accept: t('List mein daalein', 'فہرست میں شامل کریں', 'Add to list'),
       words: const {0},
       units: true,
       fields: {
-        t('Naam', 'نام'): '',
-        t('Tadaad', 'تعداد'): '1',
-        t('Lambai', 'لمبائی'): '',
-        t('Chaurai', 'چوڑائی'): '',
+        t('Naam', 'نام', 'Name'): '',
+        t('Tadaad', 'تعداد', 'Quantity'): '1',
+        t('Lambai', 'لمبائی', 'Length'): '',
+        t('Chaurai', 'چوڑائی', 'Width'): '',
       },
       parseFields: (p, u) {
         if (!RegExp(r'^\d+$').hasMatch(digits(p[1])) ||
@@ -193,29 +199,33 @@ Future<String?> addPart(BuildContext c) {
 
 String rateField(int n) => n == 0 ? '' : decimal(n, 100);
 Future<Stock?> stockEditor(BuildContext c, Stock s, {bool saving = false}) {
-  String t(String a, String b) => tr(c, a, b);
+  String t(String a, String b, String en) => tr(c, a, b, en);
   return sheet(
     c,
     Editor<Stock>(
       title: saving
-          ? t('Naya rate', 'نیا ریٹ')
-          : t('Sheet aur cutting', 'شیٹ اور کٹائی'),
+          ? t('Naya rate', 'نیا ریٹ', 'New rate')
+          : t('Sheet aur cutting', 'شیٹ اور کٹائی', 'Sheet and cutting'),
       accept: saving
-          ? t('Rate save karein', 'ریٹ محفوظ کریں')
-          : t('Laga dein', 'لگا دیں'),
+          ? t('Rate save karein', 'ریٹ محفوظ کریں', 'Save rate')
+          : t('Laga dein', 'لگا دیں', 'Apply'),
       words: const {0},
       hint: t(
         'Naam mein motai bhi likh sakte hain, jaise MDF 18 mm.',
         'نام کے ساتھ موٹائی بھی لکھ سکتے ہیں، جیسے MDF 18 mm۔',
+        'Include the thickness in the name, for example MDF 18 mm.',
       ),
       fields: {
-        t('Material', 'میٹریل'): s.material,
-        t('Lambai (ft)', 'لمبائی (فٹ)'): decimal(s.l, foot),
-        t('Chaurai (ft)', 'چوڑائی (فٹ)'): decimal(s.w, foot),
-        t('Blade (mm)', 'بلیڈ (ملی میٹر)'): decimal(s.kerf, mm),
-        t('Kinara (mm)', 'کنارہ (ملی میٹر)'): decimal(s.trim, mm),
-        t('Sheet (Rs)', 'شیٹ (روپے)'): rateField(s.price),
-        t('Har cut (Rs)', 'ہر کٹ (روپے)'): rateField(s.fee),
+        t('Material', 'میٹریل', 'Material'): s.material,
+        t('Lambai (ft)', 'لمبائی (فٹ)', 'Length (ft)'): decimal(s.l, foot),
+        t('Chaurai (ft)', 'چوڑائی (فٹ)', 'Width (ft)'): decimal(s.w, foot),
+        t('Blade (mm)', 'بلیڈ (ملی میٹر)', 'Blade (mm)'): decimal(s.kerf, mm),
+        t('Kinara (mm)', 'کنارہ (ملی میٹر)', 'Edge trim (mm)'): decimal(
+          s.trim,
+          mm,
+        ),
+        t('Sheet (Rs)', 'شیٹ (روپے)', 'Sheet (Rs)'): rateField(s.price),
+        t('Har cut (Rs)', 'ہر کٹ (روپے)', 'Per cut (Rs)'): rateField(s.fee),
       },
       parseFields: (v, _) {
         final result = Stock(
@@ -233,6 +243,7 @@ Future<Stock?> stockEditor(BuildContext c, Stock s, {bool saving = false}) {
           throw const Problem(
             'Ek sheet ka rate daalein.',
             'ایک شیٹ کا ریٹ ڈالیں۔',
+            'Enter a price per sheet.',
           );
         }
         return result;
@@ -242,18 +253,22 @@ Future<Stock?> stockEditor(BuildContext c, Stock s, {bool saving = false}) {
 }
 
 Future<String?> askName(BuildContext c, String title, String value) {
-  String t(String a, String b) => tr(c, a, b);
+  String t(String a, String b, String en) => tr(c, a, b, en);
   return sheet(
     c,
     Editor<String>(
       title: title,
-      accept: t('Save karein', 'محفوظ کریں'),
+      accept: t('Save karein', 'محفوظ کریں', 'Save'),
       words: const {0},
       fields: {
-        t('Naam', 'نام'): value.length > 60 ? value.substring(0, 60) : value,
+        t('Naam', 'نام', 'Name'): value.length > 60
+            ? value.substring(0, 60)
+            : value,
       },
       parseFields: (v, _) {
-        if (v.first.isEmpty) throw const Problem('Naam daalein.', 'نام لکھیں۔');
+        if (v.first.isEmpty) {
+          throw const Problem('Naam daalein.', 'نام لکھیں۔', 'Enter a name.');
+        }
         return v.first;
       },
     ),
@@ -261,8 +276,14 @@ Future<String?> askName(BuildContext c, String title, String value) {
 }
 
 Future<String?> reviewVoice(BuildContext c, String text) {
-  String t(String a, String b) => tr(c, a, b);
-  return sheet(c, _VoiceEditor(text, t('Naap check karein', 'ناپ چیک کریں')));
+  String t(String a, String b, String en) => tr(c, a, b, en);
+  return sheet(
+    c,
+    _VoiceEditor(
+      text,
+      t('Naap check karein', 'ناپ چیک کریں', 'Check the measurements'),
+    ),
+  );
 }
 
 class _VoiceEditor extends StatefulWidget {
@@ -282,7 +303,7 @@ class _VoiceEditorState extends State<_VoiceEditor> {
 
   @override
   Widget build(BuildContext context) {
-    String t(String a, String b) => tr(context, a, b);
+    String t(String a, String b, String en) => tr(context, a, b, en);
     List<Part>? parts;
     try {
       parts = parse(input.text);
@@ -312,6 +333,7 @@ class _VoiceEditorState extends State<_VoiceEditor> {
             t(
               'Tadaad, naam, lambai aur chaurai bolein. Misal 2 shelf 24 x 12 inch.',
               'تعداد، نام، لمبائی اور چوڑائی بولیں۔ مثال دو شیلف چوبیس بائی بارہ انچ۔',
+              'Say the quantity, name, length and width. For example, two shelves 24 by 12 inches.',
             ),
             style: note,
           )
@@ -326,11 +348,13 @@ class _VoiceEditorState extends State<_VoiceEditor> {
           onPressed: parts == null
               ? null
               : () => Navigator.pop(context, input.text.trim()),
-          child: Text(t('List mein daalein', 'فہرست میں شامل کریں')),
+          child: Text(
+            t('List mein daalein', 'فہرست میں شامل کریں', 'Add to list'),
+          ),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(t('Wapas', 'واپس')),
+          child: Text(t('Wapas', 'واپس', 'Back')),
         ),
       ],
     );

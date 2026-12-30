@@ -73,6 +73,7 @@ void main() {
         contains('دو دروازے'),
       );
       expect(shared, isNull);
+      await tap(tester, 'Roman Urdu');
       await tap(tester, 'اردو');
       expect(find.text('حساب لگائیں'), findsOneWidget);
       expect(jsonDecode(stored!)['ur'], true);

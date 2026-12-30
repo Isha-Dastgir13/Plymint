@@ -21,7 +21,12 @@ class _QuoteState extends State<Quote> {
   int index = 0;
   int? cut;
   bool get ur => widget.lib.ur;
-  String t(String a, String b) => ur ? b : a;
+  bool get english => widget.lib.english;
+  String t(String a, String b, String en) => english
+      ? en
+      : ur
+      ? b
+      : a;
   Stock get s => p.job.stock;
   void page(int to) => setState(() {
     index = to;
@@ -35,12 +40,20 @@ class _QuoteState extends State<Quote> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            t('Doosri sheet ka hisaab', 'دوسری شیٹ کا حساب'),
+            t(
+              'Doosri sheet ka hisaab',
+              'دوسری شیٹ کا حساب',
+              'Compare another sheet',
+            ),
             style: titleStyle,
           ),
           tiny,
           Text(
-            t('Naap aur mazdoori wahi rahenge.', 'ناپ اور مزدوری وہی رہیں گے۔'),
+            t(
+              'Naap aur mazdoori wahi rahenge.',
+              'ناپ اور مزدوری وہی رہیں گے۔',
+              'Measurements and labour stay the same.',
+            ),
             style: note,
           ),
           gap,
@@ -63,7 +76,9 @@ class _QuoteState extends State<Quote> {
                 Navigator.pop(context, value);
               }
             },
-            child: Text(t('Khud rate daalein', 'خود ریٹ ڈالیں')),
+            child: Text(
+              t('Khud rate daalein', 'خود ریٹ ڈالیں', 'Enter a different rate'),
+            ),
           ),
         ],
       ),
@@ -82,7 +97,7 @@ class _QuoteState extends State<Quote> {
             Text(other.title(ur), style: titleStyle),
             tiny,
             Text(
-              '${alt.sheets.length} ${t("sheet", "شیٹ")} · ${alt.cuts} ${t("cut", "کٹ")}',
+              '${alt.sheets.length} ${t("sheet", "شیٹ", alt.sheets.length == 1 ? 'sheet' : 'sheets')} · ${alt.cuts} ${t("cut", "کٹ", alt.cuts == 1 ? 'cut' : 'cuts')}',
               style: note,
             ),
             gap,
@@ -90,14 +105,20 @@ class _QuoteState extends State<Quote> {
               child: Column(
                 children: [
                   if (p.priced)
-                    line(t('Pehla andaza', 'پہلا تخمینہ'), money(p.total)),
-                  line(t('Naya andaza', 'نیا تخمینہ'), money(alt.total)),
+                    line(
+                      t('Pehla andaza', 'پہلا تخمینہ', 'Original estimate'),
+                      money(p.total),
+                    ),
+                  line(
+                    t('Naya andaza', 'نیا تخمینہ', 'New estimate'),
+                    money(alt.total),
+                  ),
                   if (p.priced) ...[
                     const Divider(),
                     Text(
                       diff == 0
-                          ? t('Rate barabar hai', 'قیمت برابر ہے')
-                          : '${money(diff.abs())} ${diff < 0 ? t("kam", "کم") : t("zyada", "زیادہ")}',
+                          ? t('Rate barabar hai', 'قیمت برابر ہے', 'Same total')
+                          : '${money(diff.abs())} ${diff < 0 ? t("kam", "کم", 'less') : t("zyada", "زیادہ", 'more')}',
                       style: strong,
                     ),
                   ],
@@ -109,17 +130,20 @@ class _QuoteState extends State<Quote> {
               t(
                 'Material aur motai zaroor check karein.',
                 'میٹریل اور موٹائی ضرور چیک کریں۔',
+                'Check the material and thickness before switching.',
               ),
               style: note,
             ),
             gap,
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(t('Ye rate lagayein', 'یہ ریٹ لگائیں')),
+              child: Text(
+                t('Ye rate lagayein', 'یہ ریٹ لگائیں', 'Use this rate'),
+              ),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(t('Wapas', 'واپس')),
+              child: Text(t('Wapas', 'واپس', 'Back')),
             ),
           ],
         ),
@@ -179,8 +203,8 @@ class _QuoteState extends State<Quote> {
         children: [
           Text(
             p.priced
-                ? t('Kul andaza', 'کل تخمینہ')
-                : t('Sheet ka istemal', 'شیٹ کا استعمال'),
+                ? t('Kul andaza', 'کل تخمینہ', 'Estimated total')
+                : t('Sheet ka istemal', 'شیٹ کا استعمال', 'Sheet utilisation'),
             style: const TextStyle(color: paper),
           ),
           Text(
@@ -196,9 +220,15 @@ class _QuoteState extends State<Quote> {
           const Divider(color: Color(0x44ffffff), height: 28),
           Row(
             children: [
-              stat(p.sheets.length, t('Sheet', 'شیٹ')),
-              stat(p.quantity, t('Tukray', 'ٹکڑے')),
-              stat(p.cuts, t('Cuts', 'کٹ')),
+              stat(
+                p.sheets.length,
+                t('Sheet', 'شیٹ', p.sheets.length == 1 ? 'Sheet' : 'Sheets'),
+              ),
+              stat(
+                p.quantity,
+                t('Tukray', 'ٹکڑے', p.quantity == 1 ? 'Piece' : 'Pieces'),
+              ),
+              stat(p.cuts, t('Cuts', 'کٹ', p.cuts == 1 ? 'Cut' : 'Cuts')),
             ],
           ),
         ],
@@ -221,17 +251,18 @@ class _QuoteState extends State<Quote> {
                   t(
                     'Sheet ${index + 1} / ${p.sheets.length}',
                     'شیٹ ${index + 1} / ${p.sheets.length}',
+                    'Sheet ${index + 1} / ${p.sheets.length}',
                   ),
                   style: strong,
                 ),
               ),
               IconButton(
-                tooltip: t('Pichli sheet', 'پچھلی شیٹ'),
+                tooltip: t('Pichli sheet', 'پچھلی شیٹ', 'Previous sheet'),
                 onPressed: index > 0 ? () => page(index - 1) : null,
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
               IconButton(
-                tooltip: t('Agli sheet', 'اگلی شیٹ'),
+                tooltip: t('Agli sheet', 'اگلی شیٹ', 'Next sheet'),
                 onPressed: index + 1 < p.sheets.length
                     ? () => page(index + 1)
                     : null,
@@ -260,6 +291,7 @@ class _QuoteState extends State<Quote> {
             t(
               'Dhaariyon wala hissa bach gaya. Naqsha zoom kar sakte hain.',
               'دھاریوں والا حصہ بچ گیا۔ نقشہ زوم کر سکتے ہیں۔',
+              'The striped area is unused. Pinch to zoom.',
             ),
             style: note,
           ),
@@ -267,7 +299,13 @@ class _QuoteState extends State<Quote> {
             TextButton.icon(
               onPressed: () => setState(() => cut = 0),
               icon: const Icon(Icons.straighten),
-              label: Text(t('Cut ki tarteeb dekhein', 'کٹ کی ترتیب دیکھیں')),
+              label: Text(
+                t(
+                  'Cut ki tarteeb dekhein',
+                  'کٹ کی ترتیب دیکھیں',
+                  'Show cutting steps',
+                ),
+              ),
             ),
           if (step != null) ...[
             tiny,
@@ -284,7 +322,7 @@ class _QuoteState extends State<Quote> {
                     children: [
                       Expanded(
                         child: Text(
-                          '${t("Cut", "کٹ")} ${cut! + 1} / $count',
+                          '${t("Cut", "کٹ", 'Cut')} ${cut! + 1} / $count',
                           style: strong,
                         ),
                       ),
@@ -295,11 +333,11 @@ class _QuoteState extends State<Quote> {
                     ],
                   ),
                   Text(
-                    '${t("Tukra", "ٹکڑا")} ${dim(step.l, ur)} × ${dim(step.w, ur)}',
+                    '${t("Tukra", "ٹکڑا", 'Add piece')} ${dim(step.l, ur)} × ${dim(step.w, ur)}',
                     style: note,
                   ),
                   Text(
-                    '${step.along ? t("Baayein se", "بائیں سے") : t("Oopar se", "اوپر سے")} ${dim(step.distance, ur)}',
+                    '${step.along ? t("Baayein se", "بائیں سے", 'From left') : t("Oopar se", "اوپر سے", 'From top')} ${dim(step.distance, ur)}',
                     style: strong,
                   ),
                   Row(
@@ -309,13 +347,13 @@ class _QuoteState extends State<Quote> {
                         onPressed: cut! > 0
                             ? () => setState(() => cut = cut! - 1)
                             : null,
-                        child: Text(t('Pichla', 'پچھلا')),
+                        child: Text(t('Pichla', 'پچھلا', 'Previous')),
                       ),
                       TextButton(
                         onPressed: cut! + 1 < count
                             ? () => setState(() => cut = cut! + 1)
                             : null,
-                        child: Text(t('Agla', 'اگلا')),
+                        child: Text(t('Agla', 'اگلا', 'Next')),
                       ),
                     ],
                   ),
@@ -324,7 +362,7 @@ class _QuoteState extends State<Quote> {
             ),
           ],
           const Divider(),
-          Text(t('Saare tukray', 'تمام ٹکڑے'), style: strong),
+          Text(t('Saare tukray', 'تمام ٹکڑے', 'All pieces'), style: strong),
           tiny,
           for (final (i, part) in p.parts.indexed)
             Padding(
@@ -362,6 +400,7 @@ class _QuoteState extends State<Quote> {
             t(
               'Blade ${decimal(s.kerf, mm)} mm · Kinara ${decimal(s.trim, mm)} mm. Cutting se pehle naap aur rukh check karein.',
               'بلیڈ ${decimal(s.kerf, mm)} ملی میٹر · کنارہ ${decimal(s.trim, mm)} ملی میٹر۔ کٹائی سے پہلے ناپ اور رخ چیک کریں۔',
+              'Blade ${decimal(s.kerf, mm)} mm · Edge trim ${decimal(s.trim, mm)} mm. Check sizes and orientation before cutting.',
             ),
             style: note,
           ),
@@ -380,13 +419,13 @@ class _QuoteState extends State<Quote> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            t('Aap ka hisaab', 'آپ کا حساب'),
+            t('Aap ka hisaab', 'آپ کا حساب', 'Your estimate'),
             style: strong.copyWith(fontSize: 19),
           ),
           actions: [
             TextButton(
               onPressed: () => widget.saveJob(p.job),
-              child: Text(t('Save', 'محفوظ کریں')),
+              child: Text(t('Save', 'محفوظ کریں', 'Save')),
             ),
           ],
         ),
@@ -408,15 +447,15 @@ class _QuoteState extends State<Quote> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 line(
-                                  '${t("Sheet", "شیٹ")} × ${p.sheets.length}',
+                                  '${t("Sheet", "شیٹ", 'Sheet')} × ${p.sheets.length}',
                                   money(s.price * p.sheets.length),
                                 ),
                                 line(
-                                  '${t("Cut", "کٹ")} × ${p.cuts}',
+                                  '${t("Cut", "کٹ", 'Cut')} × ${p.cuts}',
                                   money(p.cuts * s.fee),
                                 ),
                                 line(
-                                  t('Mazdoori', 'مزدوری'),
+                                  t('Mazdoori', 'مزدوری', 'Labour'),
                                   money(p.job.labor),
                                 ),
                                 const Divider(),
@@ -424,6 +463,7 @@ class _QuoteState extends State<Quote> {
                                   t(
                                     'Tax, delivery aur finishing alag hain.',
                                     'ٹیکس، ڈیلیوری اور فنشنگ الگ ہیں۔',
+                                    'Tax, delivery and finishing are extra.',
                                   ),
                                   style: note,
                                 ),
@@ -435,6 +475,7 @@ class _QuoteState extends State<Quote> {
                             t(
                               'Qeemat aur WhatsApp ke liye sheet ka rate daalein.',
                               'قیمت اور واٹس ایپ کے لیے شیٹ کا ریٹ ڈالیں۔',
+                              'Enter a sheet price to calculate the total and share on WhatsApp.',
                             ),
                             style: note,
                           ),
@@ -442,7 +483,11 @@ class _QuoteState extends State<Quote> {
                           onPressed: compare,
                           icon: const Icon(Icons.compare_arrows),
                           label: Text(
-                            t('Doosri sheet ka hisaab', 'دوسری شیٹ کا حساب'),
+                            t(
+                              'Doosri sheet ka hisaab',
+                              'دوسری شیٹ کا حساب',
+                              'Compare another sheet',
+                            ),
                           ),
                         ),
                         layout(),
@@ -450,7 +495,9 @@ class _QuoteState extends State<Quote> {
                         OutlinedButton.icon(
                           onPressed: () => Navigator.pop(context, s),
                           icon: const Icon(Icons.edit_outlined),
-                          label: Text(t('Naap badlein', 'ناپ بدلیں')),
+                          label: Text(
+                            t('Naap badlein', 'ناپ بدلیں', 'Edit measurements'),
+                          ),
                         ),
                       ],
                     ),
@@ -462,7 +509,10 @@ class _QuoteState extends State<Quote> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: p.priced
-                          ? () => sheet(context, Draft(p.message(ur)))
+                          ? () => sheet(
+                              context,
+                              Draft(p.message(ur, english: english)),
+                            )
                           : compare,
                       icon: Icon(
                         p.priced
@@ -471,8 +521,12 @@ class _QuoteState extends State<Quote> {
                       ),
                       label: Text(
                         p.priced
-                            ? t('WhatsApp ka paigham', 'واٹس ایپ پیغام')
-                            : t('Rate daalein', 'ریٹ ڈالیں'),
+                            ? t(
+                                'WhatsApp ka paigham',
+                                'واٹس ایپ پیغام',
+                                'WhatsApp draft',
+                              )
+                            : t('Rate daalein', 'ریٹ ڈالیں', 'Add a price'),
                       ),
                     ),
                   ),
@@ -496,7 +550,7 @@ class Draft extends StatefulWidget {
 class _DraftState extends State<Draft> {
   String? status;
   bool busy = false;
-  String t(String a, String b) => tr(context, a, b);
+  String t(String a, String b, String en) => tr(context, a, b, en);
   Future<void> send() async {
     if (busy) return;
     setState(() => busy = true);
@@ -509,6 +563,7 @@ class _DraftState extends State<Draft> {
           () => status = t(
             'WhatsApp nahi khula. Paigham copy karke bhejein.',
             'واٹس ایپ نہیں کھلا۔ پیغام کاپی کر کے بھیجیں۔',
+            'WhatsApp is unavailable. Copy the message to share it.',
           ),
         );
       }
@@ -522,7 +577,10 @@ class _DraftState extends State<Draft> {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(t('Paigham check karein', 'پیغام چیک کریں'), style: titleStyle),
+      Text(
+        t('Paigham check karein', 'پیغام چیک کریں', 'Review your message'),
+        style: titleStyle,
+      ),
       gap,
       Panel(child: SelectableText(widget.text)),
       tiny,
@@ -531,6 +589,7 @@ class _DraftState extends State<Draft> {
             t(
               'WhatsApp mein aap khud contact chunein aur bhejein.',
               'واٹس ایپ میں آپ خود رابطہ چنیں اور بھیجیں۔',
+              'Choose the contact and send the message yourself in WhatsApp.',
             ),
         style: note,
       ),
@@ -538,17 +597,19 @@ class _DraftState extends State<Draft> {
       FilledButton.icon(
         onPressed: busy ? null : send,
         icon: const Icon(Icons.open_in_new),
-        label: Text(t('WhatsApp kholein', 'واٹس ایپ کھولیں')),
+        label: Text(t('WhatsApp kholein', 'واٹس ایپ کھولیں', 'Open WhatsApp')),
       ),
       TextButton.icon(
         onPressed: () async {
           await Clipboard.setData(ClipboardData(text: widget.text));
           if (mounted) {
-            setState(() => status = t('Copy ho gaya.', 'کاپی ہو گیا۔'));
+            setState(
+              () => status = t('Copy ho gaya.', 'کاپی ہو گیا۔', 'Copied.'),
+            );
           }
         },
         icon: const Icon(Icons.copy),
-        label: Text(t('Copy karein', 'کاپی کریں')),
+        label: Text(t('Copy karein', 'کاپی کریں', 'Copy')),
       ),
     ],
   );

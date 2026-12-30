@@ -47,6 +47,7 @@ class Stock {
       throw const Problem(
         'Sheet ka size, blade aur kinare check karein.',
         'شیٹ کا سائز، بلیڈ اور کنارے چیک کریں۔',
+        'Check the sheet size, blade width and edge trim.',
       );
     }
     if (price < 0 || fee < 0 || price > 999999999 || fee > 999999999) {
@@ -138,27 +139,33 @@ class Plan {
   double get efficiency =>
       parts.fold(0.0, (sum, p) => sum + p.l.toDouble() * p.w * p.qty) /
       (job.stock.l.toDouble() * job.stock.w * sheets.length);
-  String message(bool ur) {
-    String t(String a, String b) => ur ? b : a;
+  String message(bool ur, {bool english = false}) {
+    String t(String a, String b, String en) => english
+        ? en
+        : ur
+        ? b
+        : a;
     if (!priced) throw badPrice;
     final stock = job.stock;
     return [
       t(
         'Assalam o Alaikum! Aap ke kaam ka andaza',
         'السلام علیکم! آپ کے کام کا تخمینہ',
+        'Hello! Here is your estimate.',
       ),
       stock.title(ur),
       '',
       for (final p in parts) '${p.qty} × ${p.name} · ${p.label(ur)}',
       '',
-      '${t("Sheet", "شیٹ")} · ${sheets.length} × ${money(stock.price)} = ${money(stock.price * sheets.length)}',
-      '${t("Cutting", "کٹائی")} · $cuts × ${money(stock.fee)} = ${money(stock.fee * cuts)}',
-      '${t("Mazdoori", "مزدوری")} · ${money(job.labor)}',
-      '${t("Kul andaza", "کل تخمینہ")} · ${money(total)}',
+      '${t("Sheet", "شیٹ", 'Sheet')} · ${sheets.length} × ${money(stock.price)} = ${money(stock.price * sheets.length)}',
+      '${t("Cutting", "کٹائی", 'Cutting')} · $cuts × ${money(stock.fee)} = ${money(stock.fee * cuts)}',
+      '${t("Mazdoori", "مزدوری", 'Labour')} · ${money(job.labor)}',
+      '${t("Kul andaza", "کل تخمینہ", 'Estimated total')} · ${money(total)}',
       '',
       t(
         'Tax, delivery aur finishing alag hain. Naap aur rate check karne ke baad qeemat final hogi.',
         'ٹیکس، ڈیلیوری اور فنشنگ الگ ہیں۔ ناپ اور ریٹ کی تصدیق کے بعد قیمت حتمی ہوگی۔',
+        'Tax, delivery and finishing are extra. The final price depends on confirmed dimensions and rates.',
       ),
     ].join('\n');
   }
@@ -246,6 +253,7 @@ Plan calculate(Job job) {
     throw const Problem(
       'Pehle ek sheet ka rate daalein.',
       'پہلے ایک شیٹ کا ریٹ ڈالیں۔',
+      'Enter a sheet price first.',
     );
   }
   final stock = Block(0, 0, s.l - 2 * s.trim, s.w - 2 * s.trim);
@@ -256,6 +264,7 @@ Plan calculate(Job job) {
       throw Problem(
         '“${p.name}” fit nahi hota. Sheet, rukh aur blade check karein.',
         '“${p.name}” فٹ نہیں ہوتا۔ شیٹ، رخ اور بلیڈ چیک کریں۔',
+        '“${p.name}” does not fit. Check the sheet size, rotation and blade width.',
       );
     }
     queue.addAll(List.filled(p.qty, row));

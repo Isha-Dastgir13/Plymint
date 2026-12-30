@@ -38,7 +38,11 @@ const titleStyle = TextStyle(
   letterSpacing: -.45,
 );
 bool isUr(BuildContext c) => Localizations.localeOf(c).languageCode == 'ur';
-String tr(BuildContext c, String a, String b) => isUr(c) ? b : a;
+String tr(BuildContext c, String a, String b, String english) => isUr(c)
+    ? b
+    : Localizations.localeOf(c).countryCode == 'PK'
+    ? english
+    : a;
 ThemeData theme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: pine,
@@ -212,7 +216,7 @@ class VoiceBanner extends StatelessWidget {
   final bool busy;
   @override
   Widget build(BuildContext context) {
-    String t(String a, String b) => tr(context, a, b);
+    String t(String a, String b, String en) => tr(context, a, b, en);
     return Material(
       clipBehavior: Clip.antiAlias,
       color: pine,
@@ -238,7 +242,11 @@ class VoiceBanner extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          t('Urdu mein bolein', 'اردو میں بولیں'),
+                          t(
+                            'Urdu mein bolein',
+                            'اردو میں بولیں',
+                            'Speak in English',
+                          ),
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 21,
@@ -250,6 +258,7 @@ class VoiceBanner extends StatelessWidget {
                           t(
                             '“Do darwaze, chhe foot by do foot”',
                             '”دو دروازے چھ فٹ بائی دو فٹ“',
+                            '“Two doors, six feet by two feet”',
                           ),
                           style: const TextStyle(
                             color: Color(0xffd6ece1),

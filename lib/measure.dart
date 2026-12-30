@@ -2,13 +2,14 @@ const mm = 100000;
 const inch = 2540000;
 const foot = 12 * inch;
 const demo = '2 Darwaze 6 x 2 foot\n4 Shelf 24 x 12 inch';
+const demoEn = '2 Doors 6 x 2 feet\n4 Shelves 24 x 12 inches';
 const demoUr = '۲ دروازے ۶ فٹ بائی ۲ فٹ\n۴ شیلف ۲۴ بائی ۱۲ انچ';
-typedef Say = String Function(String roman, String urdu);
+typedef Say = String Function(String roman, String urdu, String english);
 
 class Problem implements Exception {
-  final String roman, urdu;
-  const Problem(this.roman, this.urdu);
-  String local(Say t) => t(roman, urdu);
+  final String roman, urdu, english;
+  const Problem(this.roman, this.urdu, this.english);
+  String local(Say t) => t(roman, urdu, english);
   @override
   String toString() => roman;
 }
@@ -16,14 +17,17 @@ class Problem implements Exception {
 const badSize = Problem(
   'Naap check karein. Misal 24 ya 24 1/2.',
   'ناپ چیک کریں۔ مثال 24 یا 24 1/2۔',
+  'Check the dimension. Try 24 or 24 1/2.',
 );
 const badPrice = Problem(
   'Rate rupay mein likhein, jaise 3500.',
   'ریٹ روپے میں لکھیں، جیسے 3500۔',
+  'Enter a price in rupees, for example 3500.',
 );
 const badRow = Problem(
   'Tadaad, naam aur naap likhein. Misal 2 shelf 24 x 12 inch.',
   'تعداد، نام اور ناپ لکھیں۔ مثال دو شیلف ۲۴ بائی ۱۲ انچ۔',
+  'Enter quantity, name and size, for example 2 shelves 24 x 12 inches.',
 );
 
 String digits(String v) => v
@@ -34,6 +38,18 @@ String digits(String v) => v
     .replaceAll('٫', '.')
     .replaceAll('٬', ',');
 final _numbers = <String, String>{
+  for (final e
+      in 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'
+          .split(' ')
+          .indexed)
+    e.$2: e.$1.toString(),
+  'thirty': '30',
+  'forty': '40',
+  'fifty': '50',
+  'sixty': '60',
+  'seventy': '70',
+  'eighty': '80',
+  'ninety': '90',
   for (final pair in <String, String>{
     'ek aik ایک': '1',
     'do دو': '2',
@@ -226,28 +242,40 @@ Part _readPart(String desc, String left, String right) {
 }
 
 Part _line(String raw) {
-  var line = digits(raw)
-      .trim()
-      .replaceAll(RegExp('[’‘]'), "'")
-      .replaceAll(RegExp('[“”]'), '"')
-      .replaceFirst(RegExp(r'[.!۔]+$'), '')
-      .replaceFirst(
-        RegExp(r'^(mujhe|mujhy|mujhay|مجھے)\s+', caseSensitive: false),
-        '',
-      )
-      .replaceFirst(
-        RegExp(
-          r'\s+(chahiye|chahiyen|chahye|chahiyain|چاہیے|چاہئیں)(\s+(hain|ہیں))?$',
-          caseSensitive: false,
-        ),
-        '',
-      )
-      .replaceAll(RegExp(r'[:=]'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim()
-      .split(' ')
-      .map((s) => _numbers[s.toLowerCase()] ?? s)
-      .join(' ');
+  var line =
+      digits(
+            raw.replaceAllMapped(
+              RegExp(
+                r'\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[ -](one|two|three|four|five|six|seven|eight|nine)\b',
+                caseSensitive: false,
+              ),
+              (m) =>
+                  (int.parse(_numbers[m[1]!.toLowerCase()]!) +
+                          int.parse(_numbers[m[2]!.toLowerCase()]!))
+                      .toString(),
+            ),
+          )
+          .trim()
+          .replaceAll(RegExp('[’‘]'), "'")
+          .replaceAll(RegExp('[“”]'), '"')
+          .replaceFirst(RegExp(r'[.!۔]+$'), '')
+          .replaceFirst(
+            RegExp(r'^(mujhe|mujhy|mujhay|مجھے)\s+', caseSensitive: false),
+            '',
+          )
+          .replaceFirst(
+            RegExp(
+              r'\s+(chahiye|chahiyen|chahye|chahiyain|چاہیے|چاہئیں)(\s+(hain|ہیں))?$',
+              caseSensitive: false,
+            ),
+            '',
+          )
+          .replaceAll(RegExp(r'[:=]'), ' ')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim()
+          .split(' ')
+          .map((s) => _numbers[s.toLowerCase()] ?? s)
+          .join(' ');
   line = line
       .replaceAllMapped(
         RegExp(
@@ -305,6 +333,7 @@ List<Part> parse(String raw) {
     throw const Problem(
       'Naap likhein ya mic dabayein.',
       'ناپ لکھیں یا مائیک دبائیں۔',
+      'Type measurements or tap the microphone.',
     );
   }
   if (raw.length > 24000) throw badRow;
@@ -347,13 +376,18 @@ List<Part> parse(String raw) {
       parts.add(_line(line));
     } on Problem {
       final n = parts.length + 1;
-      throw Problem('Line $n · ${badRow.roman}', 'سطر $n · ${badRow.urdu}');
+      throw Problem(
+        'Line $n · ${badRow.roman}',
+        'سطر $n · ${badRow.urdu}',
+        'Line $n · ${badRow.english}',
+      );
     }
     count += parts.last.qty;
     if (count > 300) {
       throw const Problem(
         'Ek kaam mein 300 tukray tak.',
         'ایک کام میں ۳۰۰ ٹکڑے تک۔',
+        'Use up to 300 pieces per job.',
       );
     }
   }
